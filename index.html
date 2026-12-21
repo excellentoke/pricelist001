@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar Harga Produk — Edit dengan Suara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
+<style>
+  :root{
+    --ink:#1f2430; --muted:#5b6472; --line:#e3e7ef; --bg:#f4f6fa;
+    --blue:#d8efff; --yellow:#fff3ad; --orange:#ffd9c2; --green:#c9f3b8;
+    --white-d:#eef1f6;
+    --accent:#2f6fed; --accent-soft:#e7f0ff; --danger:#d5483b; --ok:#1f9d55; --ok-soft:#e8f7ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  header.top{background:linear-gradient(135deg,#2f6fed,#5b8def);color:#fff;padding:20px 18px 16px}
+  header.top h1{margin:0 0 4px;font-size:20px;font-weight:800}
+  header.top p{margin:0;font-size:12.5px;opacity:.92;line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:12px 12px 60px}
+  .warn{display:none;background:#fff6e5;border:1px solid #f3d28b;color:#7a5208;font-size:13px;padding:10px 12px;border-radius:10px;margin:12px 0}
+  .warn.show{display:block}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin:12px 0;box-shadow:0 2px 10px rgba(30,50,90,.06)}
+  .btn{border:0;border-radius:10px;padding:9px 13px;font:600 13px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+  .btn-mic{background:var(--accent);color:#fff}
+  .btn-mic.listening{background:var(--danger);animation:pulse 1.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(213,72,59,.45)}70%{box-shadow:0 0 0 12px rgba(213,72,59,0)}100%{box-shadow:0 0 0 0 rgba(213,72,59,0)}}
+  .btn-add{background:var(--ok-soft);color:var(--ok)}
+  .btn-ghost{background:var(--white-d);color:var(--ink)}
+  .btn-danger{background:#fdeceb;color:var(--danger)}
+  .btn-poster{background:var(--accent-soft);color:var(--accent)}
+  .search{flex:1 1 200px;min-width:170px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:13px}
+  .cmdbox{flex:1 1 100%;background:var(--accent-soft);border-radius:10px;padding:8px 12px;font-size:13px;min-height:36px}
+  .cmdbox .live{font-weight:600;color:var(--accent)}
+  .cmdbox .hint{color:var(--muted);font-size:12px;margin-top:2px;line-height:1.5}
+
+  details.help{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 14px;margin:0 0 10px;font-size:13px}
+  details.help summary{cursor:pointer;font-weight:700}
+  details.help ul{margin:8px 0 4px;padding-left:20px;color:var(--muted)}
+  details.help li{margin:4px 0}
+  details.help code{background:var(--white-d);padding:1px 5px;border-radius:6px;font-size:12px}
+
+  .count{font-size:12px;color:var(--muted);margin:6px 4px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(30,50,90,.06);display:flex;flex-direction:column}
+  .card-h{display:flex;align-items:center;gap:6px;padding:10px 12px;font-weight:800;font-size:14px;border-bottom:1px solid var(--line)}
+  .card-h .pname{flex:1;min-width:0}
+  .cat-garam .card-h{background:var(--white-d)}
+  .cat-beras .card-h{background:var(--blue)}
+  .cat-minyak .card-h{background:var(--yellow)}
+  .cat-kita .card-h{background:var(--orange)}
+  .cat-pasir .card-h{background:var(--green)}
+
+  .rhead{display:grid;grid-template-columns:1.35fr .65fr 1fr 24px;gap:6px;padding:6px 12px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-bottom:1px solid var(--line)}
+  .rhead span:nth-child(3){text-align:right}
+  .row{display:grid;grid-template-columns:1.35fr .65fr 1fr 24px;gap:6px;padding:6px 12px;align-items:center;font-size:13px}
+  .row:nth-child(odd of .row){background:#fafbfd}
+  .fld{display:flex;align-items:center;gap:3px;min-width:0}
+  .fld .val{flex:1;min-width:0}
+  .fld.harga{justify-content:flex-end}
+  .fld.harga .val{text-align:right;font-weight:800;white-space:nowrap}
+  .card-f{padding:8px 12px;border-top:1px dashed var(--line);margin-top:auto}
+  .mini-add{border:0;background:transparent;color:var(--accent);font:600 12.5px/1 inherit;cursor:pointer;padding:4px 6px;border-radius:8px}
+  .mini-add:hover{background:var(--accent-soft)}
+  .promo-box{padding:8px 12px;border-top:1px dashed var(--line);background:#fffaf3;display:flex;flex-direction:column;gap:6px}
+  .promo-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#b42318}
+  .promo-row{display:flex;gap:6px;align-items:center}
+  .promo-row input{flex:1;min-width:0;font:inherit;font-size:12.5px;border:1px solid #e5c3bd;border-radius:8px;padding:5px 8px;background:#fff;color:var(--ink)}
+
+  .val{cursor:text;border-bottom:1px dashed transparent;padding:2px 4px;border-radius:6px;min-width:20px}
+  .val:hover{border-bottom-color:#aab4c6;background:#f6f8fc}
+  .mic{border:0;background:transparent;cursor:pointer;font-size:13px;padding:3px 5px;border-radius:8px;line-height:1;flex:none}
+  .mic:hover{background:var(--accent-soft)}
+  .mic.on{background:var(--danger);color:#fff;border-radius:8px}
+  .icon-btn{border:0;background:transparent;cursor:pointer;font-size:12px;color:#9aa3b2;padding:3px 5px;border-radius:8px;line-height:1;flex:none}
+  .icon-btn:hover{background:#fdeceb;color:var(--danger)}
+  .val input{font:inherit;width:100%;min-width:70px;border:1px solid var(--accent);border-radius:6px;padding:2px 5px}
+  .empty{color:#9aa3b2;font-style:italic}
+
+  #pvMask{position:fixed;inset:0;background:rgba(20,28,45,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:14px}
+  #pvMask.show{display:flex}
+  .pv-box{background:#fff;border-radius:16px;max-width:460px;width:100%;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+  .pv-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-weight:800;border-bottom:1px solid var(--line)}
+  .pv-head button{border:0;background:var(--white-d);border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:14px}
+  #pvImg{width:100%;height:auto;max-height:66vh;overflow-y:auto;background:#fff;display:block}
+  .pv-actions{display:flex;gap:8px;padding:12px;flex-wrap:wrap}
+
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#232838;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:92%;text-align:center;z-index:70}
+  #toast.show{opacity:1}
+  .foot{font-size:12px;color:var(--muted);margin-top:14px;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Daftar Harga Produk — Bisa Diubah dengan Suara</h1>
+  <p>Tata letak kartu agar semua produk terlihat sekilas. Tekan 🎤 di samping data lalu ucapkan nilainya, pakai perintah suara, atau klik untuk mengetik. Tombol 🎨 Buat Pricelist menghasilkan tabel PNG gaya pricelist untuk dibagikan ke WhatsApp.</p>
+</header>
+
+<div class="wrap">
+  <div class="warn" id="warnBox"></div>
+
+  <div class="toolbar">
+    <button class="btn btn-mic" id="btnCmd">🎤 Perintah Suara</button>
+    <button class="btn btn-add" id="btnAddProduct">＋ Tambah Produk</button>
+    <input class="search" id="search" placeholder="Cari produk atau ukuran… mis. minyak, beras, 1 L">
+    <input class="search" id="titleInput" maxlength="70" placeholder="Judul pricelist… mis. TOKO BERKAH — DAFTAR HARGA" title="Ubah judul yang tampil di PNG pricelist">
+    <button class="btn btn-ghost" id="btnCopy">📋 Salin Harga</button>
+    <button class="btn btn-poster" id="btnPricelist">🎨 Buat Pricelist</button>
+    <button class="btn btn-ghost" id="btnShare" style="display:none">📤 Bagikan</button>
+    <button class="btn btn-ghost" id="btnLogo">🖼 Logo</button>
+    <input type="file" id="logoFile" accept="image/*" hidden>
+    <span id="logoWrap" style="display:none;align-items:center;gap:6px">
+      <img id="logoThumb" alt="logo pricelist" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="display:none;height:28px;border-radius:6px;background:#fff;border:1px solid var(--line);padding:2px">
+      <button class="icon-btn" id="logoRemove" title="Hapus logo">✕</button>
+    </span>
+    <button class="btn btn-danger" id="btnReset">↺ Reset Harga Awal</button>
+    <div class="cmdbox">
+      <div><span style="color:var(--muted)">Perintah terakhir:</span> <span class="live" id="cmdLive">belum ada</span></div>
+      <div class="hint">Contoh: <b>“ubah harga beras segitiga emas premium 5 kilo jadi 365 ribu”</b> · <b>“harga minyak segitiga emas 1 liter 227 ribu”</b> · <b>“tambah produk baru”</b></div>
+    </div>
+  </div>
+
+  <details class="help">
+    <summary>Cara pakai</summary>
+    <ul>
+      <li><b>Per data:</b> tekan <code>🎤</code> di samping nama produk, ukuran, isi, atau harga, lalu ucapkan nilainya. Contoh harga: <code>“dua ratus dua puluh tujuh ribu lima ratus”</code> atau <code>“227500”</code>.</li>
+      <li><b>Perintah global:</b> tekan <code>🎤 Perintah Suara</code>, sebutkan <i>produk + ukuran + field + nilai</i>. Kata kunci: <code>harga</code>, <code>isi</code>, <code>ukuran</code>; nilai bisa diucapkan dengan <code>ribu</code> / <code>juta</code>.</li>
+      <li><b>Pricelist PNG:</b> tombol <code>🎨 Buat Pricelist</code> membuat tabel gambar (kolom <b>Harga / Pcs</b> otomatis, PPN/Non PPN, strata merah di kolom PRODUK) untuk pratinjau, unduh, atau dibagikan ke WhatsApp.</li>
+      <li><b>Strata / promo:</b> tombol <code>🏷 Strata</code> di kartu produk untuk menambah, mengubah, atau menghapus keterangan strata; perubahan langsung ikut di PNG.</li>
+      <li><b>Judul & logo:</b> ketik judul di kolom <code>Judul pricelist…</code> toolbar; tombol <code>🖼 Logo</code> memasang gambar toko paling atas. Keduanya tersimpan otomatis.</li>
+      <li><b>Tambah produk:</b> <code>＋ Tambah Produk</code>; tiap kartu punya <code>＋ Tambah Ukuran</code>. <code>🗑</code> hapus produk, <code>✕</code> hapus baris.</li>
+      <li><b>Ketik manual:</b> klik langsung teks/angka, ketik, Enter. <b>Reset:</b> kembali ke daftar awal.</li>
+      <li>Catatan: pengenalan suara terbaik di Chrome/Edge pada halaman online (HTTPS).</li>
+    </ul>
+  </details>
+
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+
+  <p class="foot">Tabel referensi harga; suntingan tersimpan lokal (localStorage) di browser ini. Warna kartu mengelompokkan kategori: biru = beras, kuning = minyak, hijau = gula pasir.</p>
+</div>
+
+<div id="pvMask">
+  <div class="pv-box">
+    <div class="pv-head"><span>Pratinjau Pricelist (PNG)</span><button id="pvClose" title="Tutup">✕</button></div>
+    <img id="pvImg" alt="Pratinjau pricelist" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+    <div class="pv-actions">
+      <button class="btn btn-mic" id="pvDownload">⬇️ Unduh PNG</button>
+      <button class="btn btn-ghost" id="pvShare">📤 Bagikan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= DATA AWAL ================= */
+const ORIGINAL = [
+  {name:"Garam Al Salaam", cat:"garam", alias:["al salaam","salaam"], promos:[], rows:[
+    {size:"150 gr", isi:"20", harga:"18000", ket:"Non PPN"},
+    {size:"250 gr", isi:"40", harga:"84000", ket:"Non PPN"}]},
+  {name:"Garam Segitiga Emas", cat:"garam", alias:["segitiga emas","garam segitiga"], promos:["* 50 - 199 >> Pot Rp 2.000","* 200 Up >> Pot Rp 4.000"], rows:[
+    {size:"500 gr", isi:"20", harga:"84000", ket:"Non PPN"}]},
+  {name:"Garam Periuk", cat:"garam", alias:["periuk"], promos:["* 50 - 99 >> Pot Rp 1.000","* 100 Up >> Pot Rp 2.000"], rows:[
+    {size:"250 gr", isi:"40", harga:"59000", ket:"Non PPN"},
+    {size:"500 gr", isi:"20", harga:"59000", ket:"Non PPN"}]},
+  {name:"Beras Periuk Medium", cat:"beras", alias:["beras periuk","medium"], promos:[], rows:[
+    {size:"2.5 kg", isi:"10", harga:"360000", ket:"Non PPN"}]},
+  {name:"Beras Segitiga Emas Premium", cat:"beras", alias:["beras premium","premium","beras segitiga"], promos:[], rows:[
+    {size:"5 kg", isi:"5", harga:"360000", ket:"Non PPN"}]},
+  {name:"Gula Halus Segitiga Emas", cat:"garam", alias:["gula halus","halus"], promos:["* 11 - 25 >> Pot Rp 1.000","* 26 Up >> Pot Rp 2.500"], rows:[
+    {size:"250 gr", isi:"20", harga:"105000", ket:"PPN"},
+    {size:"500 gr", isi:"10", harga:"105000", ket:"PPN"}]},
+  {name:"Gula Donat Segitiga Emas", cat:"garam", alias:["gula donat","donat"], promos:[], rows:[
+    {size:"250 gr", isi:"20", harga:"105000", ket:"PPN"},
+    {size:"500 gr", isi:"10", harga:"100000", ket:"PPN"}]},
+  {name:"Cuka Segitiga Emas", cat:"garam", alias:["cuka"], promos:["* 2 dus Up >> Pot Rp 1.000"], rows:[
+    {size:"150 ml", isi:"60", harga:"185000", ket:"PPN"},
+    {size:"650 ml", isi:"12", harga:"134000", ket:"PPN"}]},
+  {name:"Minyak Segitiga Emas", cat:"minyak", alias:["minyak segitiga","minyak goreng segitiga"], promos:[], rows:[
+    {size:"1 L", isi:"12", harga:"227500", ket:"PPN"},
+    {size:"2 L", isi:"6", harga:"227500", ket:"PPN"},
+    {size:"5 L", isi:"4", harga:"397500", ket:"PPN"},
+    {size:"500 ml", isi:"24", harga:"340000", ket:"PPN"},
+    {size:"BIB 18 L", isi:"1", harga:"347500", ket:"PPN"},
+    {size:"35 ml", isi:"100 sct (10x10 Rcg)", harga:"75000", ket:"PPN"}]},
+  {name:"Minyak Kampak Emas (Pouch)", cat:"minyak", alias:["kampak pouch","kampak sachet","kampak kemasan"], promos:["* 30 - 99 Ctn >> Pot Rp 1.000","* 100 Ctn Up >> Pot Rp 2.500","STRATA BERLAKU ALL SKU IN QTY CARTON"], rows:[
+    {size:"450 ml", isi:"24", harga:"210000", ket:"PPN"},
+    {size:"900 ml", isi:"12", harga:"207500", ket:"PPN"},
+    {size:"1.800 ml", isi:"6", harga:"207500", ket:"PPN"}]},
+  {name:"Minyak Kampak Emas (Botol)", cat:"minyak", alias:["kampak botol","kampak botol plastik"], promos:[], rows:[
+    {size:"800 ml", isi:"12", harga:"187500", ket:"PPN"},
+    {size:"1 L", isi:"12", harga:"230000", ket:"PPN"},
+    {size:"2 L", isi:"6", harga:"235000", ket:"PPN"}]},
+  {name:"Minyak Cap Jagung (Pouch)", cat:"minyak", alias:["cap jagung pouch","jagung pouch"], promos:[], rows:[
+    {size:"410 ml", isi:"24", harga:"192500", ket:"PPN"},
+    {size:"825 ml", isi:"12", harga:"190000", ket:"PPN"},
+    {size:"1.650 ml", isi:"6", harga:"190000", ket:"PPN"}]},
+  {name:"Minyak Cap Jagung (Botol)", cat:"minyak", alias:["cap jagung botol","jagung botol"], promos:[], rows:[
+    {size:"200 ml", isi:"48", harga:"212500", ket:"PPN"},
+    {size:"400 ml", isi:"24", harga:"195000", ket:"PPN"},
+    {size:"900 ml", isi:"12", harga:"207500", ket:"PPN"}]},
+  {name:"Lada Segitiga Emas", cat:"garam", alias:["lada","merica"], promos:[], rows:[
+    {size:"4 gr", isi:"288", harga:"210000", ket:"PPN"}]},
+  {name:"Ketumbar Segitiga Emas", cat:"garam", alias:["ketumbar","ketumbari","jinten"], promos:["* 2 dus Up >> Pot Rp 2.000"], rows:[
+    {size:"12.5 gr", isi:"96", harga:"74400", ket:"PPN"}]},
+  {name:"Gula Pasir Segitiga Emas", cat:"pasir", alias:["gula pasir segitiga","pasir segitiga"], promos:[], rows:[
+    {size:"500 gr", isi:"40", harga:"370000", ket:"Non PPN"},
+    {size:"1 kg", isi:"20", harga:"365000", ket:"Non PPN"}]},
+  {name:"Gula Pasir Tehnis", cat:"pasir", alias:["gula tehnis","tehnis","gula teknis"], promos:[], rows:[
+    {size:"200 gr", isi:"60", harga:"230000", ket:"Non PPN"},
+    {size:"400 gr", isi:"30", harga:"230000", ket:"Non PPN"},
+    {size:"800 gr", isi:"15", harga:"230000", ket:"Non PPN"},
+    {size:"35 gr", isi:"100 sct (10x10 Rcg)", harga:"70000", ket:"Non PPN"}]}
+];
+
+const FIELD_LABEL = {name:"nama produk", size:"ukuran", isi:"isi (dus/bal)", harga:"harga"};
+const STORE_KEY = "daftarHargaSuaraV3";
+
+let state = load();
+state.forEach(g=>{ if(!Array.isArray(g.promos)) g.promos=[]; });
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ const parsed = JSON.parse(raw); if(Array.isArray(parsed)) return parsed; }
+  }catch(e){}
+  return clone(ORIGINAL);
+}
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+/* Logo pricelist (gambar kecil, dataURL di localStorage terpisah) */
+const LOGO_KEY = "daftarHargaSuaraLogoV1";
+let logoData = null;
+try{ logoData = localStorage.getItem(LOGO_KEY); }catch(e){}
+
+/* Judul pricelist yang bisa diubah pengguna */
+const TITLE_KEY = "daftarHargaSuaraTitleV1";
+let customTitle = "";
+try{ customTitle = localStorage.getItem(TITLE_KEY) || ""; }catch(e){}
+
+/* ================= UTIL ================= */
+function norm(s){ return (s||"").toLowerCase().replace(/[^\w\s]/g," ").replace(/\s+/g," ").trim(); }
+function escapeHtml(s){ return String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function fmtPrice(v){
+  if(v===""||v==null) return '<span class="empty">—</span>';
+  const n = Number(String(v).replace(/[^\d]/g,""));
+  if(isNaN(n) || n===0) return String(v);
+  return n.toLocaleString("id-ID");
+}
+function rp(v){
+  const n = Number(String(v??"").replace(/[^\d]/g,""));
+  return n ? n.toLocaleString("id-ID") : "—";
+}
+function pcsOf(r){
+  const h = Number(String(r.harga??"").replace(/[^\d]/g,""));
+  const mi = String(r.isi??"").match(/\d+(?:[.,]\d+)?/);
+  const i = mi ? Number(mi[0].replace(/[.,]/g,"")) : 0;
+  if(h>0 && i>0) return Math.round(h/i).toLocaleString("id-ID");
+  return "—";
+}
+function pcsValue(r){ return pcsOf(r); }
+function parsePrice(text){
+  let t = " " + norm(text).replace(/rp|rupiah/gi," ").replace(/\./g," ") + " ";
+  const hasRibu = /\b(ribu|rb)\b/.test(t);
+  const hasJuta = /\b(juta|jt)\b/.test(t);
+  const digitMatches = t.match(/\d[\d\.,\s]*/g) || [];
+  const digits = digitMatches.map(x=>Number(x.replace(/[^\d]/g,""))).filter(n=>!isNaN(n)&&n>0).sort((a,b)=>b-a);
+  const unitMap = {satu:1,dua:2,tiga:3,empat:4,lima:5,enam:6,tujuh:7,delapan:8,sembilan:9,sepuluh:10,sebelas:11};
+  let wordsValue=0, cur=0, small=0, sawScale=false;
+  const tokens = t.split(/\s+/).filter(Boolean);
+  for(const w of tokens){
+    if(w==="seribu"){ wordsValue += 1000; sawScale=true; cur=0; small=0; }
+    else if(w==="seratus"){ cur = 100; sawScale=true; small=0; }
+    else if(w==="ratus"){ cur = (small>0?small:1)*100; small=0; sawScale=true; }
+    else if(w==="puluh"){ cur += small*10; small=0; sawScale=true; }
+    else if(w==="belas"){ small = small + 10; sawScale=true; }
+    else if(w==="ribu"){ wordsValue += (cur+small)*1000; cur=0; small=0; sawScale=true; }
+    else if(w==="juta"){ wordsValue += (cur+small)*1000000; cur=0; small=0; sawScale=true; }
+    else if(unitMap[w]!==undefined){ small = unitMap[w]; }
+  }
+  wordsValue += cur + small;
+  if(sawScale && wordsValue>0 && digits.length===0) return wordsValue;
+  if(digits.length){
+    let v = digits[0];
+    if(hasRibu) v *= 1000;
+    if(hasJuta) v *= 1000000;
+    return v;
+  }
+  if(wordsValue>0) return wordsValue;
+  return null;
+}
+
+/* ================= TOAST ================= */
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"), 2800);
+}
+
+/* ================= RENDER KARTU ================= */
+const grid = document.getElementById("grid");
+const countEl = document.getElementById("count");
+
+const promoOpen = new Set();
+function render(){
+  const q = norm(document.getElementById("search").value);
+  grid.innerHTML = "";
+  let visibleGroups = 0, visibleRows = 0;
+
+  state.forEach((g, gi)=>{
+    let rows = g.rows.map((r,ri)=>({r,ri})).filter(({r})=>{
+      if(!q) return true;
+      const hay = norm(g.name+" "+(g.alias||[]).join(" ")+" "+r.size+" "+r.isi+" "+r.harga);
+      return q.split(" ").every(tok=>hay.includes(tok));
+    });
+    if(q && rows.length===0){
+      const hay = norm(g.name+" "+(g.alias||[]).join(" "));
+      if(q.split(" ").every(tok=>hay.includes(tok))) rows = g.rows.map((r,ri)=>({r,ri}));
+    }
+    if(rows.length===0) return;
+    visibleGroups++;
+
+    const card = document.createElement("article");
+    card.className = "card cat-" + g.cat;
+    let html = `
+      <header class="card-h">
+        <span class="val pname" data-g="${gi}" data-f="name" title="Klik untuk mengetik, 🎤 untuk suara">${g.name?escapeHtml(g.name):'<span class="empty">nama produk…</span>'}</span>
+        <button class="mic" data-g="${gi}" data-f="name" title="Ubah nama produk dengan suara">🎤</button>
+        <button class="icon-btn del-g" data-g="${gi}" title="Hapus produk ini">🗑</button>
+      </header>
+      <div class="rhead"><span>Ukuran</span><span>Isi</span><span>Harga</span><span></span></div>`;
+
+    rows.forEach(({r, ri})=>{
+      html += `
+      <div class="row">
+        <div class="fld">
+          <span class="val" data-g="${gi}" data-r="${ri}" data-f="size">${r.size?escapeHtml(r.size):'<span class="empty">…</span>'}</span>
+          <button class="mic" data-g="${gi}" data-r="${ri}" data-f="size" title="Ubah ukuran dengan suara">🎤</button>
+        </div>
+        <div class="fld">
+          <span class="val" data-g="${gi}" data-r="${ri}" data-f="isi">${r.isi?escapeHtml(r.isi):'<span class="empty">—</span>'}</span>
+          <button class="mic" data-g="${gi}" data-r="${ri}" data-f="isi" title="Ubah isi dengan suara">🎤</button>
+        </div>
+        <div class="fld harga">
+          <span class="val" data-g="${gi}" data-r="${ri}" data-f="harga">${fmtPrice(r.harga)}</span>
+          <button class="mic" data-g="${gi}" data-r="${ri}" data-f="harga" title="Ubah harga dengan suara">🎤</button>
+        </div>
+        <button class="icon-btn del-r" data-g="${gi}" data-r="${ri}" title="Hapus baris ukuran ini">✕</button>
+      </div>`;
+      visibleRows++;
+    });
+
+    html += `<footer class="card-f">
+      <button class="mini-add" data-g="${gi}">＋ Tambah Ukuran</button>
+      <button class="mini-add promo-toggle" data-g="${gi}">🏷 Strata ${(g.promos&&g.promos.length)?`(${g.promos.length})`:""}</button>
+    </footer>`;
+    if(promoOpen.has(gi)){
+      html += `<div class="promo-box">
+        <div class="promo-title">Keterangan strata / promo (ikut tampil di PNG pricelist)</div>`;
+      (g.promos||[]).forEach((p,pi)=>{
+        html += `<div class="promo-row"><input data-pg="${gi}" data-pi="${pi}" value="${escapeHtml(p)}" placeholder="mis. 50 - 199 >> Pot Rp 2.000"><button class="icon-btn del-promo" data-g="${gi}" data-i="${pi}" title="Hapus strata">✕</button></div>`;
+      });
+      html += `<button class="mini-add add-promo" data-g="${gi}">＋ Tambah Strata</button></div>`;
+    }
+    card.innerHTML = html;
+    grid.appendChild(card);
+  });
+  countEl.textContent = `${visibleGroups} produk · ${visibleRows} ukuran terlihat`;
+  autoRefreshPoster();
+}
+
+/* ================= SUARA ================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let activeRec = null;
+
+function listen({onFinal, onInterim, onState}){
+  if(!SR){ toast("Browser ini tidak mendukung pengenalan suara. Gunakan Chrome/Edge pada halaman online."); return false; }
+  if(activeRec){ try{activeRec.abort();}catch(e){} activeRec=null; }
+  const rec = new SR();
+  rec.lang = "id-ID"; rec.interimResults = true; rec.maxAlternatives = 1;
+  activeRec = rec;
+  rec.onresult = e=>{
+    let fin="", inter="";
+    for(const res of e.results){ if(res.isFinal) fin += res[0].transcript; else inter += res[0].transcript; }
+    if(inter && onInterim) onInterim(inter.trim());
+    if(fin) onFinal(fin.trim());
+  };
+  rec.onerror = ev=>{
+    if(onState) onState("error", ev.error);
+    if(ev.error==="not-allowed") toast("Izin mikrofon ditolak. Izinkan mic di pengaturan browser lalu coba lagi.");
+    else if(ev.error!=="no-speech") toast("Gagal menangkap suara: " + ev.error);
+  };
+  rec.onend = ()=>{ activeRec=null; if(onState) onState("end"); };
+  try{ rec.start(); }catch(e){}
+  if(onState) onState("start");
+  return true;
+}
+
+grid.addEventListener("click", e=>{
+  const promoToggle = e.target.closest(".promo-toggle");
+  if(promoToggle){
+    const g = Number(promoToggle.dataset.g);
+    promoOpen.has(g) ? promoOpen.delete(g) : promoOpen.add(g);
+    render(); return;
+  }
+  const addPromo = e.target.closest(".add-promo");
+  if(addPromo){
+    const g = Number(addPromo.dataset.g);
+    if(!Array.isArray(state[g].promos)) state[g].promos=[];
+    state[g].promos.push("");
+    save(); render();
+    const card = grid.querySelectorAll(".card")[g];
+    const inp = card && card.querySelector(".promo-row:last-child input");
+    if(inp) inp.focus();
+    return;
+  }
+  const delPromo = e.target.closest(".del-promo");
+  if(delPromo){
+    const g = Number(delPromo.dataset.g), i = Number(delPromo.dataset.i);
+    state[g].promos.splice(i,1);
+    save(); render(); toast("✕ Strata dihapus");
+    return;
+  }
+  const addRowBtn = e.target.closest(".mini-add");
+  if(addRowBtn){ addRow(Number(addRowBtn.dataset.g)); return; }
+  const delG = e.target.closest(".del-g");
+  if(delG){ deleteProduct(Number(delG.dataset.g)); return; }
+  const delR = e.target.closest(".del-r");
+  if(delR){ deleteRow(Number(delR.dataset.g), Number(delR.dataset.r)); return; }
+  const mic = e.target.closest(".mic");
+  if(mic){
+    const {g,r,f} = mic.dataset;
+    cellMic(Number(g), r!=null?Number(r):null, f, mic);
+    return;
+  }
+  const val = e.target.closest(".val");
+  if(val) startEdit(val);
+});
+
+/* Input teks strata: simpan langsung tanpa render ulang agar fokus tidak hilang */
+grid.addEventListener("input", e=>{
+  const inp = e.target.closest("input[data-pg]");
+  if(!inp) return;
+  const g = Number(inp.dataset.pg), i = Number(inp.dataset.pi);
+  if(!state[g] || !Array.isArray(state[g].promos)) return;
+  state[g].promos[i] = inp.value;
+  save();
+  autoRefreshPoster();
+});
+
+function cellMic(gi, ri, field, btn){
+  listen({
+    onFinal:(text)=>{
+      if(field==="name"){
+        const v = text.trim(); if(!v) return;
+        state[gi].name = v;
+      }else if(field==="harga"){
+        const value = parsePrice(text);
+        if(value===null){ toast('Tidak terbaca angkanya. Coba ucapkan, mis. "dua ratus dua puluh tujuh ribu lima ratus".'); return; }
+        state[gi].rows[ri].harga = String(value);
+      }else{
+        state[gi].rows[ri][field] = text.trim();
+      }
+      save(); render();
+      toast(`✓ ${state[gi].name} · ${FIELD_LABEL[field]} diperbarui lewat suara`);
+    },
+    onState:(s)=>{
+      btn.classList.toggle("on", s==="start");
+      if(s==="end"||s==="error") btn.classList.remove("on");
+    }
+  });
+}
+
+function startEdit(valEl){
+  if(valEl.querySelector("input")) return;
+  const {g,r,f} = valEl.dataset;
+  let current = f==="name" ? state[g].name : state[g].rows[r][f];
+  const input = document.createElement("input");
+  input.value = current || "";
+  valEl.textContent = "";
+  valEl.appendChild(input);
+  input.focus(); input.select();
+  const commit = ()=>{
+    let v = input.value.trim();
+    if(f==="name"){ if(v) state[g].name = v; }
+    else if(f==="harga"){
+      const n = parsePrice(v);
+      if(n!==null) v = String(n);
+      else if(/^\d+$/.test(v.replace(/[^\d]/g,""))) v = v.replace(/[^\d]/g,"");
+      else if(v==="") v = "";
+      else { render(); return; }
+      state[g].rows[r].harga = v;
+    }else{ if(v) state[g].rows[r][f] = v; }
+    save(); render();
+    toast("✓ Perubahan disimpan");
+  };
+  input.addEventListener("blur", commit);
+  input.addEventListener("keydown", ev=>{
+    if(ev.key==="Enter") input.blur();
+    if(ev.key==="Escape") render();
+  });
+}
+
+/* ================= TAMBAH / HAPUS ================= */
+function addProduct(){
+  state.push({name:"", cat:"garam", alias:[], promos:[], rows:[{size:"", isi:"", harga:"", ket:""}]});
+  save(); render();
+  const cards = grid.querySelectorAll(".card");
+  const last = cards[cards.length-1];
+  if(last) last.scrollIntoView({behavior:"smooth", block:"nearest"});
+  toast("✓ Produk baru ditambahkan — isi nama dan harganya lewat 🎤 atau ketuk teks");
+}
+function addRow(gi){
+  state[gi].rows.push({size:"", isi:"", harga:"", ket:""});
+  save(); render();
+  toast("✓ Baris ukuran ditambahkan");
+}
+function deleteProduct(gi){
+  const g = state[gi];
+  if(!confirm(`Hapus produk "${g.name || "(nama kosong)"}" beserta ${g.rows.length} baris ukuran?`)) return;
+  state.splice(gi, 1); promoOpen.clear(); save(); render(); toast("✓ Produk dihapus");
+}
+function deleteRow(gi, ri){
+  state[gi].rows.splice(ri, 1); save(); render(); toast("✓ Baris ukuran dihapus");
+}
+
+/* ================= PERINTAH SUARA GLOBAL ================= */
+const btnCmd = document.getElementById("btnCmd");
+const cmdLive = document.getElementById("cmdLive");
+
+btnCmd.addEventListener("click", ()=>{
+  listen({
+    onInterim:(t)=>{ cmdLive.textContent = t; cmdLive.style.color="#8a6d00"; },
+    onFinal:(text)=>{ cmdLive.textContent = text; cmdLive.style.color=""; runCommand(text); },
+    onState:(s)=>{
+      btnCmd.classList.toggle("listening", s==="start");
+      btnCmd.textContent = s==="start" ? "● Mendengarkan… (ketuk untuk hentikan)" : "🎤 Perintah Suara";
+      if(s==="error"||s==="end"){ btnCmd.classList.remove("listening"); btnCmd.textContent="🎤 Perintah Suara"; }
+    }
+  });
+});
+
+function matchGroup(probe){
+  const tokens = norm(probe).split(" ").filter(w=>w.length>2 && !["yang","untuk","dari","ada","di","ke","ubah","ganti","harga","isi","ukuran","jadi","menjadi","sebesar","produk","minyak","garam","gula","beras"].includes(w));
+  let best=-1, bestScore=0;
+  state.forEach((g,gi)=>{
+    const hay = norm(g.name + " " + (g.alias||[]).join(" "));
+    let score=0;
+    tokens.forEach(tok=>{ if(hay.includes(tok)) score++; });
+    norm(g.name).split(" ").forEach(tok=>{ if(tok.length>2 && norm(probe).includes(tok)) score+=0.6; });
+    if(score>bestScore){ bestScore=score; best=gi; }
+  });
+  return bestScore>0 ? best : -1;
+}
+function matchRow(gi, probe){
+  const g = state[gi];
+  const nums = (probe.match(/\d+/g)||[]).map(Number);
+  if(nums.length){
+    for(let ri=0; ri<g.rows.length; ri++){
+      const rowNums = (norm(g.rows[ri].size).match(/\d+/g)||[]).map(Number);
+      if(rowNums.some(rn=>nums.some(n=>rn===n))) return ri;
+    }
+  }
+  const unitWords = [["liter",["l","liter","lt"]],["kilo",["kg","kilo","kilogram"]],["mili",["ml","mili"]],["gram",["gr","g","gram"]],["sct",["sct","sachet","pcs","renceng"]]];
+  for(let ri=0; ri<g.rows.length; ri++){
+    const size = norm(g.rows[ri].size);
+    for(const [,keys] of unitWords){
+      if(keys.some(k=>norm(probe).includes(k)) && keys.some(k=>size.includes(k))) return ri;
+    }
+  }
+  if(g.rows.length===1) return 0;
+  return -1;
+}
+
+function runCommand(raw){
+  let t = norm(raw);
+  if(/\b(tambah|tambahkan|buat|buatkan|insert|baru)\b/.test(t)){
+    if(/\b(ukuran|baris|kemasan|botol|pouch|sachet|ml|gram|liter|gr|kg)\b/.test(t)){
+      const gi = matchGroup(t.replace(/\b(tambah|tambahkan|buat|buatkan|ukuran|baris|kemasan|baru|produk|jadi|menjadi)\b/g," "));
+      if(gi>=0){ addRow(gi); return; }
+      toast('Sebutkan produknya, mis. "tambah ukuran minyak kita".'); return;
+    }
+    addProduct(); return;
+  }
+  let field=null;
+  if(/\b(harga|harganya|seharga)\b/.test(t)) field="harga";
+  else if(/\b(isi|jumlah|qty|dus|bal|kardus|pak)\b/.test(t)) field="isi";
+  else if(/\b(ukuran|kemasan|berat|volume|botol|pouch|sachet|sct|gram|liter|kilo|ml)\b/.test(t)) field="size";
+
+  const verbRe = /\b(menjadi|jadi|sebesar|seharga|harganya|berubah|diubah|dipindah|ke|dengan|buat|menuju)\b/;
+  const verbIdx = t.search(verbRe);
+  const hasVerb = verbIdx>=0;
+  let valueRaw = hasVerb ? t.slice(verbIdx).replace(verbRe," ").trim() : "";
+
+  if(!field){ toast('Sebutkan field-nya: "harga", "isi", atau "ukuran". Contoh: ubah harga beras 5 kg jadi 365 ribu.'); return; }
+  if(!hasVerb && field!=="harga"){ toast('Tambahkan kata "jadi" / "menjadi" diikuti nilainya.'); return; }
+
+  let value;
+  if(field==="harga"){
+    value = parsePrice(hasVerb? valueRaw : t);
+    if(value===null){ toast("Belum jelas angkanya. Contoh: … jadi 227 ribu / 227500."); return; }
+  }else{
+    value = valueRaw.replace(/\b(menjadi|jadi|sebesar|ke|ukuran|isi|kemasan|berat|produk|dengan)\b/g,"").trim();
+    if(!value){ toast("Nilai kosong, tidak ada yang diubah."); return; }
+  }
+  let probe = hasVerb ? t.slice(0, verbIdx) : t;
+  probe = probe.replace(/\b(ubah|ganti|update|perbarui|harga|harganya|isi|ukuran|kemasan|menjadi|jadi|sebesar|seharga|berubah|diubah|ke|tolong|dong|saja|ya|produk|sebuah|ini|itu|dari)\b/g," ");
+
+  const gi = matchGroup(probe);
+  if(gi<0){ toast('Produk tidak teridentifikasi dari: "'+probe.trim()+'"'); return; }
+  const ri = matchRow(gi, probe);
+  if(ri<0){ toast(`Ukuran tidak ketemu untuk ${state[gi].name}. Sebutkan ukurannya, mis. "1 liter".`); return; }
+
+  if(field==="harga") state[gi].rows[ri].harga = String(value);
+  else state[gi].rows[ri][field] = value;
+  save(); render();
+  toast(`✓ ${state[gi].name} (${state[gi].rows[ri].size || "ukuran baru"}) · ${FIELD_LABEL[field]} = ${field==="harga"?fmtPrice(value):value}`);
+}
+
+/* ================= TOMBOL LAIN ================= */
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("btnAddProduct").addEventListener("click", addProduct);
+
+document.getElementById("btnReset").addEventListener("click", ()=>{
+  if(confirm("Kembalikan semua produk, ukuran, dan harga ke data awal? Produk tambahanmu akan dihapus.")){
+    localStorage.removeItem(STORE_KEY);
+    state = clone(ORIGINAL);
+    state.forEach(g=>{ if(!Array.isArray(g.promos)) g.promos=[]; });
+    promoOpen.clear();
+    render();
+    toast("✓ Data dikembalikan ke daftar awal");
+  }
+});
+
+document.getElementById("btnCopy").addEventListener("click", ()=>{
+  let lines = ["Produk\tUkuran\tIsi (dus/bal)\tHarga In dus/bal\tIn Pcs\tKeterangan\tPromo Strata"];
+  state.forEach(g=>g.rows.forEach(r=>lines.push([
+    g.name, r.size, r.isi, r.harga?rp(r.harga):"", pcsOf(r), r.ket||"", (g.promos||[]).join(" | ")
+  ].join("\t"))));
+  navigator.clipboard.writeText(lines.join("\n")).then(
+    ()=>toast("✓ Daftar harga disalin ke papan klip"),
+    ()=>toast("Gagal menyalin, coba lagi di desktop.")
+  );
+});
+
+/* ================= PRICELIST PNG: TABEL MIRIP GAMBAR REFERENSI ================= */
+const BAND = {
+  garam:{name:"#ffffff", row:"#ffffff"},
+  beras:{name:"#bfe8ff", row:"#eaf7ff"},
+  minyak:{name:"#fff3ad", row:"#fffbe8"},
+  kita:{name:"#ffd9c2", row:"#fff0ea"},
+  pasir:{name:"#b9f28a", row:"#eefbe9"}
+};
+let posterCanvas = null;
+
+/* Preview pricelist diperbarui otomatis setiap data input berubah */
+let posterTimer = null;
+function autoRefreshPoster(){
+  if(typeof pvMask === "undefined" || !pvMask || !pvMask.classList.contains("show")) return;
+  clearTimeout(posterTimer);
+  posterTimer = setTimeout(async ()=>{
+    try{
+      await buildPoster();
+      if(posterCanvas && pvImg) pvImg.src = posterCanvas.toDataURL("image/png");
+    }catch(e){}
+  }, 300);
+}
+
+function posterData(){
+  return state
+    .map(g=>({...g, rows:g.rows.filter(r=>r.size||r.isi||r.harga)}))
+    .filter(g=>g.rows.length);
+}
+function wrapLines(ctx,text,maxW){
+  const words=String(text||"").split(/\s+/).filter(Boolean);
+  const lines=[]; let cur="";
+  for(const w of words){
+    const t=cur?cur+" "+w:w;
+    if(cur && ctx.measureText(t).width>maxW){ lines.push(cur); cur=w; }
+    else cur=t;
+  }
+  if(cur) lines.push(cur);
+  return lines.length?lines:[""];
+}
+
+async function buildPoster(){
+  await document.fonts.ready;
+  const data = posterData();
+
+  const W=1080, scale=2, M=36, headH=54;
+  // Logo opsional di paling atas pricelist
+  let logoImg=null;
+  if(logoData){
+    logoImg = await new Promise(res=>{
+      const im=new Image();
+      im.onload=()=>res(im); im.onerror=()=>res(null);
+      im.src=logoData;
+    });
+  }
+  const titleH = logoImg ? 178 : 104;
+  const cols=[
+    {w:350, label:["PRODUK"]},
+    {w:132, label:["Ukuran"]},
+    {w:168, label:["Isi","(dus/bal)"]},
+    {w:188, label:["Harga","(In dus/bal)"]},
+    {w:170, label:["Harga / Pcs"]}
+  ];
+  const totalW = cols.reduce((a,c)=>a+c.w,0);
+  const rowH = () => 48; // tinggi seragam agar garis presisi seperti tabel referensi
+
+  let y=titleH+headH;
+  const groups = data.map(g=>{
+    const hs=g.rows.map(rowH);
+    const rowsSum=hs.reduce((a,b)=>a+b,0);
+    // Cadang tinggi band nama untuk catatan strata di kolom PRODUK
+    const promos=(g.promos||[]).map(String).filter(p=>p.trim());
+    let promoLines=0;
+    promos.forEach(p=>{ promoLines += Math.max(1, Math.ceil(String(p).replace(/^\s*[*•]\s*/,"").length/44)); });
+    const promoExtra=promoLines*13+10;
+    const gh=rowsSum+promoExtra;
+    y+=gh;
+    return {g,hs,rowsSum,gh,promoLines};
+  });
+  const H=y+30;
+
+  posterCanvas=document.createElement("canvas");
+  posterCanvas.width=W*scale; posterCanvas.height=H*scale;
+  const ctx=posterCanvas.getContext("2d");
+  ctx.scale(scale,scale);
+  ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,W,H);
+  ctx.textBaseline="alphabetic";
+
+  /* Logo + judul pricelist (di atas header tabel) */
+  ctx.textAlign="center";
+  let topY=16;
+  if(logoImg){
+    const boxW=300, boxH=86;
+    const sc=Math.min(boxW/logoImg.width, boxH/logoImg.height, 2);
+    const dw=logoImg.width*sc, dh=logoImg.height*sc;
+    ctx.drawImage(logoImg,(W-dw)/2,topY,dw,dh);
+    topY+=boxH+10;
+  }
+  // Judul pricelist (bisa diubah pengguna; otomatis mengecil/membungkus bila panjang)
+  const titleText=(customTitle&&customTitle.trim())||"DAFTAR HARGA PRODUK";
+  let tSize=28;
+  ctx.fillStyle="#111111";
+  ctx.font=`800 ${tSize}px 'Plus Jakarta Sans', Arial, sans-serif`;
+  while(tSize>16 && ctx.measureText(titleText).width>totalW-40){
+    tSize-=2;
+    ctx.font=`800 ${tSize}px 'Plus Jakarta Sans', Arial, sans-serif`;
+  }
+  const tLines=wrapLines(ctx,titleText,totalW-40);
+  let ty2=topY+(tLines.length>1?16:26);
+  tLines.forEach((ln,k)=>{ ctx.fillText(ln, W/2, ty2+k*28); });
+  ctx.fillStyle="#d5201c";
+  ctx.font="700 13px 'Plus Jakarta Sans', Arial, sans-serif";
+  ctx.fillText("Update ("+new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}).toUpperCase()+") · Harga per dus/bal & per pcs", W/2, ty2+(tLines.length-1)*28+24);
+  ctx.textAlign="left";
+
+  /* Header kuning (dua baris untuk Isi & Harga) */
+  const tx=M, ty=titleH;
+  let cx=tx;
+  cols.forEach((c,i)=>{
+    ctx.fillStyle="#f6dd4e";
+    ctx.fillRect(cx,ty,c.w,headH);
+    ctx.strokeStyle="#111111"; ctx.lineWidth=1.2;
+    ctx.strokeRect(cx+.5,ty+.5,c.w,headH);
+    ctx.fillStyle="#1d1d1d";
+    ctx.textAlign = i===0 ? "left" : "center";
+    if(c.label.length===1){
+      ctx.font="800 15px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillText(c.label[0], cx+(i===0?12:c.w/2), ty+headH/2+5);
+    }else{
+      ctx.font="800 14px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillText(c.label[0], cx+c.w/2, ty+headH/2-5);
+      ctx.font="600 11px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillText(c.label[1], cx+c.w/2, ty+headH/2+13);
+    }
+    cx+=c.w;
+  });
+
+  /* Grup produk: band nama berwarna + baris data */
+  const xSize = tx+cols[0].w+cols[1].w/2;
+  const xIsi  = tx+cols[0].w+cols[1].w+cols[2].w/2;
+  const xHarga= tx+cols[0].w+cols[1].w+cols[2].w+cols[3].w/2;
+  const xPcs  = tx+cols[0].w+cols[1].w+cols[2].w+cols[3].w+cols[4].w/2;
+  const xData = tx+cols[0].w;
+  let gy=ty+headH;
+  groups.forEach(gr=>{
+    const {g,hs,rowsSum,gh}=gr;
+    const band=BAND[g.cat]||BAND.garam;
+
+    // Band nama produk (sel gabungan, tanpa garis internal)
+    ctx.fillStyle=band.name;
+    ctx.fillRect(tx, gy, cols[0].w, gh);
+    // Area data kanan: diisi penuh hingga dasar band
+    ctx.fillStyle=band.row;
+    ctx.fillRect(xData, gy, cols[1].w+cols[2].w+cols[3].w+cols[4].w, gh);
+
+    // Baris data (area kanan)
+    let ry=gy;
+    g.rows.forEach((r,ri)=>{
+      const h=hs[ri];
+
+      ctx.textBaseline="alphabetic";
+      ctx.textAlign="center";
+
+      ctx.fillStyle="#222222";
+      ctx.font="600 13px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillText(r.size||"—", xSize, ry+29);
+
+      ctx.fillStyle="#333333";
+      ctx.font="500 11.5px 'Plus Jakarta Sans', Arial, sans-serif";
+      const il=wrapLines(ctx,r.isi||"—", cols[2].w-20);
+      const iStart=ry+24-(il.length-1)*6.5;
+      il.forEach((ln,k)=>ctx.fillText(ln, xIsi, iStart+k*13));
+
+      if(r.ket){
+        ctx.fillStyle="#111111";
+        ctx.font="800 13.5px 'Plus Jakarta Sans', Arial, sans-serif";
+        ctx.fillText(rp(r.harga), xHarga, ry+20);
+        ctx.fillStyle="#7a828f";
+        ctx.font="500 10px 'Plus Jakarta Sans', Arial, sans-serif";
+        ctx.fillText(r.ket, xHarga, ry+38);
+      }else{
+        ctx.fillStyle="#111111";
+        ctx.font="800 13.5px 'Plus Jakarta Sans', Arial, sans-serif";
+        ctx.fillText(rp(r.harga), xHarga, ry+28);
+      }
+      // Kolom tambahan: harga per pcs = harga dus / isi
+      ctx.fillStyle="#1c2733";
+      ctx.font="700 12.5px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillText(pcsValue(r), xPcs, ry+28);
+      ry+=h;
+      if(ri < g.rows.length-1){
+        ctx.strokeStyle="#111111"; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.moveTo(xData,ry); ctx.lineTo(tx+totalW,ry); ctx.stroke();
+      }
+    });
+
+    // Nama produk + keterangan strata (di dalam sel PRODUK)
+    ctx.textAlign="left";
+    const nameLines=wrapLines(ctx,g.name||"(Produk Baru)", cols[0].w-24);
+    const promos=(g.promos||[]).map(String).filter(p=>p.trim());
+    const pLines=[];
+    promos.forEach(p=>{
+      const t=String(p).replace(/^\s*[*•]\s*/,"").replace(/>>/g,"-").trim();
+      wrapLines(ctx,t,cols[0].w-44).forEach(ln=>pLines.push(ln));
+    });
+    const blockH=nameLines.length*17 + (pLines.length? pLines.length*13+6 : 0);
+    let ny=gy+(gh-blockH)/2+12;
+    ctx.fillStyle="#16181d";
+    ctx.font="800 14.5px 'Plus Jakarta Sans', Arial, sans-serif";
+    nameLines.forEach(ln=>{ ctx.fillText(ln, tx+12, ny); ny+=17; });
+    if(pLines.length){
+      ny+=2;
+      ctx.fillStyle="#b42318";
+      ctx.font="600 10.5px 'Plus Jakarta Sans', Arial, sans-serif";
+      pLines.forEach((ln,k)=>{
+        const txt=(k===0?"(":"")+ln+(k===pLines.length-1?")":"");
+        ctx.fillText(txt, tx+12, ny); ny+=13;
+      });
+    }
+    gy+=gh;
+  });
+
+  /* Garis grid hitam */
+  const bottom=gy;
+  let vx=tx;
+  ctx.lineWidth=1.2; ctx.strokeStyle="#111111";
+  for(let i=0;i<=cols.length;i++){
+    ctx.beginPath(); ctx.moveTo(vx,ty); ctx.lineTo(vx,bottom); ctx.stroke();
+    if(i<cols.length) vx+=cols[i].w;
+  }
+  // garis bawah header (penuh lebar)
+  ctx.beginPath(); ctx.moveTo(tx,ty+headH); ctx.lineTo(tx+totalW,ty+headH); ctx.stroke();
+  // garis pemisah antar produk, penuh lebar termasuk kolom PRODUK
+  let sy=ty+headH;
+  groups.forEach((gr,idx)=>{
+    sy+=gr.gh;
+    if(idx<groups.length-1){
+      ctx.beginPath(); ctx.moveTo(tx,sy); ctx.lineTo(tx+totalW,sy); ctx.stroke();
+    }
+  });
+  ctx.lineWidth=2.4;
+  ctx.strokeRect(tx+.5,ty+.5,totalW,bottom-ty);
+
+  /* Footer kecil */
+  ctx.fillStyle="#666f7d";
+  ctx.font="500 11px 'Plus Jakarta Sans', Arial, sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText("Harga dapat berubah sewaktu-waktu — konfirmasi stok dan harga sebelum pemesanan.", W/2, bottom+26);
+  ctx.textAlign="left";
+  return posterCanvas;
+}
+
+
+const pvMask=document.getElementById("pvMask");
+const pvImg=document.getElementById("pvImg");
+document.getElementById("btnPricelist").addEventListener("click", async ()=>{
+  try{
+    toast("Menyiapkan pricelist…");
+    await buildPoster();
+    pvImg.src=posterCanvas.toDataURL("image/png");
+    pvMask.classList.add("show");
+  }catch(e){ toast("Gagal membuat pricelist: "+e.message); }
+});
+document.getElementById("pvClose").addEventListener("click",()=>pvMask.classList.remove("show"));
+pvMask.addEventListener("click",e=>{ if(e.target===pvMask) pvMask.classList.remove("show"); });
+document.getElementById("pvDownload").addEventListener("click",()=>{
+  const a=document.createElement("a");
+  a.download="pricelist-harga-"+new Date().toISOString().slice(0,10)+".png";
+  a.href=posterCanvas.toDataURL("image/png");
+  a.click();
+  toast("✓ PNG pricelist diunduh");
+});
+async function sharePoster(){
+  if(!posterCanvas) await buildPoster();
+  const blob=await new Promise(res=>posterCanvas.toBlob(res,"image/png"));
+  const file=new File([blob],"pricelist-harga.png",{type:"image/png"});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:"Daftar Harga Produk"}); }catch(e){}
+  }else{
+    toast("Bagikan otomatis tidak didukung di browser ini; unduh PNG lalu kirim manual ke WhatsApp.");
+  }
+}
+document.getElementById("pvShare").addEventListener("click", sharePoster);
+const btnShare=document.getElementById("btnShare");
+if(navigator.canShare){
+  btnShare.style.display="inline-flex";
+  btnShare.addEventListener("click", sharePoster);
+}
+
+/* Judul pricelist yang bisa diketik dan otomatis tersimpan */
+const titleInput=document.getElementById("titleInput");
+titleInput.value=customTitle;
+titleInput.addEventListener("input",()=>{
+  customTitle=titleInput.value;
+  try{ localStorage.setItem(TITLE_KEY, customTitle); }catch(e){}
+  autoRefreshPoster();
+});
+
+/* ================= LOGO PRICELIST ================= */
+const logoFile=document.getElementById("logoFile");
+const btnLogo=document.getElementById("btnLogo");
+const logoWrap=document.getElementById("logoWrap");
+const logoThumb=document.getElementById("logoThumb");
+const BLANK_IMG="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+function refreshLogoUI(){
+  if(logoData){ logoWrap.style.display="inline-flex"; logoThumb.style.display="inline-block"; logoThumb.src=logoData; }
+  else { logoWrap.style.display="none"; logoThumb.style.display="none"; logoThumb.src=BLANK_IMG; }
+}
+btnLogo.addEventListener("click", ()=>logoFile.click());
+logoFile.addEventListener("change", ()=>{
+  const f = logoFile.files && logoFile.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const im = new Image();
+    im.onload = ()=>{
+      const maxW=360;
+      let w=im.width, h=im.height;
+      if(w>maxW){ h=Math.round(h*maxW/w); w=maxW; }
+      const c=document.createElement("canvas"); c.width=w; c.height=h;
+      c.getContext("2d").drawImage(im,0,0,w,h);
+      logoData = c.toDataURL("image/jpeg",0.85);
+      try{ localStorage.setItem(LOGO_KEY, logoData); }catch(e){}
+      refreshLogoUI(); autoRefreshPoster();
+      toast("✓ Logo dipasang — tampil paling atas pada PNG pricelist");
+    };
+    im.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+});
+document.getElementById("logoRemove").addEventListener("click", ()=>{
+  logoData=null;
+  try{ localStorage.removeItem(LOGO_KEY); }catch(e){}
+  logoFile.value=""; refreshLogoUI(); autoRefreshPoster();
+  toast("Logo dihapus dari pricelist");
+});
+refreshLogoUI();
+
+/* ================= WARN BROWSER ================= */
+if(!SR){
+  const w = document.getElementById("warnBox");
+  w.classList.add("show");
+  w.innerHTML = "⚠ Browser ini tidak mendukung <b>Web Speech API</b>, sehingga tombol mikrofon tidak aktif. Gunakan <b>Chrome / Microsoft Edge</b> pada halaman online untuk mengubah data dengan suara. Tombol tambah produk, hapus, pricelist PNG, dan pengeditan ketik manual tetap berfungsi.";
+}
+
+render();
+</script>
+</body>
+</html>
